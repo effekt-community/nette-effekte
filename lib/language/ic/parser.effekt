@@ -69,21 +69,21 @@ def parseConstructor(): Constructor / Parser = {
 def parseProgram(): List[Constructor] / Parser = some { parseConstructor() }
 
 // TODO: make this stream-based?
-def parseS(input: String): List[Constructor] / Exception[WrongFormat] =
+def parseS(input: String): List[Constructor] / throw[WrongFormat] =
   try { lexer(input) { skipWhitespace { Success(parseProgram()) }}}
   with Nondet {
     def alt() = resume(true) match {
-      case Error(_, _) => resume(false)
+      case Failure(_) => resume(false)
       case Success(res) => Success(res)
     }
-    def fail(msg) = Error(WrongFormat(), msg)
+    def fail(msg) = Failure(WrongFormat(msg))
   }
-  with LexerError { (msg, pos) => Error(WrongFormat(), s"${pos.lexer::pretty}: ${msg}") }
+  with LexerError { (msg, pos) => Failure(WrongFormat(s"${pos.lexer::pretty}: ${msg}")) }
   .value
 
 // TODO: also support parsing rules (emit[Rule])
 //   "! f-(a-, k+) <> f+(x+, b-) ~> [a-/x-][k-/b-]"
 // TODO: we sometimes swallow parsing errors because everything is streamed, is there an easy fix?
-def parse!(): Unit / { Exception[WrongFormat], next[Char], emit[Constructor] } = {
+def parse!(): Unit / { throw[WrongFormat], next[Char], emit[Constructor] } = {
   parseS(collect { loop { do emit(do next[Char]()) } }).each
 }

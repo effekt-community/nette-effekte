@@ -6,6 +6,6 @@ import lib/language/lc/parser
 import lib/language/lc/netter
 import lib/language/ic/term
 
-def compile!(): Unit / { Exception[WrongFormat], next[Char], emit[Constructor] } =
+def compile!(): Unit / { throw[WrongFormat], next[Char], emit[Constructor] } =
   with source[Term] { parse!() }
   net!()

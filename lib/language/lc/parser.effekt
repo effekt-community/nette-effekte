@@ -33,17 +33,17 @@ def parseTerm(): Term / Parser =
 def parseProgram(): List[Term] / Parser = some { parseTerm() }
 
 // TODO: make this stream-based?
-def parseS(input: String): List[Term] / Exception[WrongFormat] =
+def parseS(input: String): List[Term] / throw[WrongFormat] =
   try { lexer(input) { skipWhitespace { Success(parseProgram()) }}}
   with Nondet {
     def alt() = resume(true) match {
-      case Error(_, _) => resume(false)
+      case Failure(_) => resume(false)
       case Success(res) => Success(res)
     }
-    def fail(msg) = Error(WrongFormat(), msg)
+    def fail(msg) = Failure(WrongFormat(msg))
   }
-  with LexerError { (msg, pos) => Error(WrongFormat(), s"${pos.lexer::pretty}: ${msg}") }
+  with LexerError { (msg, pos) => Failure(WrongFormat(s"${pos.lexer::pretty}: ${msg}")) }
   .value
 
-def parse!(): Unit / { Exception[WrongFormat], next[Char], emit[Term] } =
+def parse!(): Unit / { throw[WrongFormat], next[Char], emit[Term] } =
   parseS(collect { loop { do emit(do next[Char]()) } }).each

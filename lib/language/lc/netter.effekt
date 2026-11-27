@@ -19,7 +19,7 @@ def plumbing { prog: => Unit / port } = {
   }
 }
 
-def net!(): Unit / { Exception[WrongFormat], next[Term], emit[Constructor] } = {
+def net!(): Unit / { throw[WrongFormat], next[Term], emit[Constructor] } = {
   with plumbing
   with loop
 
